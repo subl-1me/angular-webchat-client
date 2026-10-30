@@ -68,14 +68,14 @@ export class LoginPageComponent implements OnInit {
   }
 
   private setAuthCredentials(user: User, token: string): void {
-    let user_auth = {
-      username: user.username,
-      _id: user._id,
-      token: token,
-      avatar: 'default',
+    delete user.password;
+    delete user.chats;
+
+    const userAuth = {
+      user: user,
+      token,
     };
-    if (user.avatar) user_auth.avatar = user.avatar;
-    localStorage.setItem('userAuth', JSON.stringify(user_auth));
+    localStorage.setItem('userAuth', JSON.stringify(userAuth));
   }
 
   public trackByTesterId(_: number, tester: any) {
