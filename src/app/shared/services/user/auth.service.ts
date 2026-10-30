@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { UserCredentials } from '../../models/user-credentials.model';
+import { Router } from '@angular/router';
 import { User } from '../../models/user.model';
 
 @Injectable({
@@ -12,7 +12,7 @@ export class AuthService {
   };
   private token: string = '';
 
-  constructor() {
+  constructor(private _router: Router) {
     this.parseUserInfo();
   }
 
@@ -61,6 +61,6 @@ export class AuthService {
 
   public logOut(): void {
     localStorage.clear();
-    window.location.reload();
+    this._router.navigate(['/login']);
   }
 }

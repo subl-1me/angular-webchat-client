@@ -164,6 +164,13 @@ export class SettingsPageComponent implements OnInit {
     const request = await lastValueFrom(
       this.userService.markUserAsTester(this.authService.getToken()),
     );
-    console.log(request);
+
+    if (!request.success) {
+      alert('Error trying to mark user as Tester. Try again.');
+      return;
+    }
+
+    this.authService.logOut();
+    window.location.reload();
   }
 }
