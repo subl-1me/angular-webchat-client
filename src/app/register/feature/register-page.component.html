@@ -71,6 +71,23 @@
               aria-label="Username"
             />
           </div>
+          <p
+            class="small text-danger mb-0"
+            *ngIf="
+              registerForm.get('username')?.invalid &&
+              registerForm.get('username')?.touched &&
+              !registerForm.get('username')?.hasError('minlength')
+            "
+          >
+            Please, type a valid username.
+          </p>
+
+          <p
+            class="small text-danger mb-0"
+            *ngIf="registerForm.get('username')?.hasError('minlength')"
+          >
+            Your username must contain at least 6 characters.
+          </p>
         </div>
 
         <!-- Email -->
@@ -87,6 +104,16 @@
               aria-label="Email"
             />
           </div>
+
+          <p
+            class="small text-danger mb-0"
+            *ngIf="
+              registerForm.get('email')?.invalid &&
+              registerForm.get('email')?.touched
+            "
+          >
+            Invalid email.
+          </p>
         </div>
 
         <div class="field-row">
@@ -122,6 +149,25 @@
             </div>
           </div>
         </div>
+
+        <p
+          class="small text-danger mb-0 mt-0"
+          *ngIf="
+            registerForm.get('confirmPassword')?.touched && !doesPasswordMatch()
+          "
+        >
+          Password doesn't match.
+        </p>
+
+        <p
+          class="small text-danger mb-0 mt-0"
+          *ngIf="
+            registerForm.get('password')?.touched &&
+            registerForm.get('password')?.hasError('minlength')
+          "
+        >
+          Your password must contain at least 6 characters.
+        </p>
 
         <button
           type="button"

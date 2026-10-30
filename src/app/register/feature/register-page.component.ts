@@ -16,12 +16,23 @@ import { RegisterService } from '../data-access/register.service';
 export class RegisterPageComponent implements OnInit {
   public serviceErrorMessage: string;
   public isFormLoading: boolean;
+  public passwordMatch: boolean = false;
+  public isTypingPassword: boolean = false;
 
   public registerForm: FormGroup = new FormGroup({
-    username: new FormControl('', Validators.required),
-    email: new FormControl('', Validators.email),
-    password: new FormControl(''),
-    confirmPassword: new FormControl(''),
+    username: new FormControl('', [
+      Validators.required,
+      Validators.minLength(6),
+    ]),
+    email: new FormControl('', [
+      Validators.required,
+      Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/),
+    ]),
+    password: new FormControl('', [
+      Validators.required,
+      Validators.minLength(6),
+    ]),
+    confirmPassword: new FormControl('', [Validators.required]),
   });
 
   // Icons
@@ -40,7 +51,6 @@ export class RegisterPageComponent implements OnInit {
   ngOnInit(): void {}
 
   public register(): void {
-    this.serviceErrorMessage = '';
     if (this.formHasErrors()) return;
 
     this.user = this.registerForm.value;
@@ -57,20 +67,22 @@ export class RegisterPageComponent implements OnInit {
     });
   }
 
-  private formHasErrors(): any {
+  public checkEmailPattern(): void {}
+
+  public doesPasswordMatch(): boolean {
+    return (
+      this.registerForm.controls['password'].value ===
+      this.registerForm.controls['confirmPassword'].value
+    );
+  }
+
+  private formHasErrors(): boolean {
     if (this.registerForm.invalid) {
       this.serviceErrorMessage = 'All fields are required.';
       return true;
     }
 
-    if (
-      this.registerForm.controls['password'].value !==
-      this.registerForm.controls['confirmPassword'].value
-    ) {
-      this.serviceErrorMessage = 'Password does not match';
-      return true;
-    }
-
+    this.serviceErrorMessage = '';
     return false;
   }
 }
