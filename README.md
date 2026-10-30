@@ -239,9 +239,9 @@ Make sure you have installed:
 ### Clone the repository
 
 ```bash
-git clone <https://github.com/subl-1me/angular-webchat-client>
+git clone https://github.com/subl-1me/angular-webchat-client
 
-cd <angular-webchat-client>
+cd angular-webchat-client
 ```
 
 ### Install dependencies
@@ -560,9 +560,9 @@ Asegúrate de tener instaladas las siguientes herramientas:
 ### Clonar el repositorio
 
 ```bash
-git clone <https://github.com/subl-1me/angular-webchat-client>
+git clone https://github.com/subl-1me/angular-webchat-client
 
-cd <angular-webchat-client>
+cd angular-webchat-client
 ```
 
 ### Instalar dependencias
