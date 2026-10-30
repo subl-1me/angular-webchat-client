@@ -75,7 +75,7 @@ export class LoginPageComponent implements OnInit {
       avatar: 'default',
     };
     if (user.avatar) user_auth.avatar = user.avatar;
-    localStorage.setItem('user_auth', JSON.stringify(user_auth));
+    localStorage.setItem('userAuth', JSON.stringify(user_auth));
   }
 
   public trackByTesterId(_: number, tester: any) {
