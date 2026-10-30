@@ -156,6 +156,7 @@ export class SettingsPageComponent implements OnInit {
       } // Pending add feeback
 
       this.authService.logOut();
+      window.location.reload();
     });
   }
 
