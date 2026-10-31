@@ -114,6 +114,16 @@
               aria-label="Username"
             />
           </div>
+
+          <p
+            class="small text-danger mb-0 mt-0"
+            *ngIf="
+              loginForm.get('username')?.touched &&
+              loginForm.get('username')?.invalid
+            "
+          >
+            Username is required.
+          </p>
         </div>
 
         <div class="field">
@@ -129,6 +139,16 @@
               aria-label="Password"
             />
           </div>
+
+          <p
+            class="small text-danger mb-0 mt-0"
+            *ngIf="
+              loginForm.get('password')?.touched &&
+              loginForm.get('password')?.invalid
+            "
+          >
+            Password is required.
+          </p>
         </div>
 
         <button
@@ -146,15 +166,16 @@
           *ngIf="isFormLoading"
           disabled
         >
-          <span class="spinner" role="status" aria-hidden="true"></span>
-          <span class="visually-hidden">Loading...</span>
-          <span>Loading...</span>
+          <span class="loading-spinner" role="status">
+            <span class="spinner"></span>
+            <span class="visually-hidden">Uploading...</span>
+          </span>
         </button>
 
         <p
           id="serviceErrorMessage"
           *ngIf="serviceErrorMessage !== ''"
-          class="form-error"
+          class="form-error text-danger text-center"
           role="alert"
         >
           {{ serviceErrorMessage }}

@@ -48,15 +48,14 @@ export class LoginPageComponent implements OnInit {
   }
 
   public login(): void {
+    this.isFormLoading = true;
     this.user = this.loginForm.value;
-
     if (this.formHasErrors()) return;
 
-    this.isFormLoading = true;
     this.loginService.login(this.user).subscribe((response) => {
       this.isFormLoading = false;
       if (response.errorCode || response.status === 'error') {
-        this.serviceErrorMessage = response.message;
+        this.serviceErrorMessage = 'Invalid Password or Username'; // for security interpretation
         return;
       }
 
