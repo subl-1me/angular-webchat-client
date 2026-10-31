@@ -234,8 +234,8 @@
 }
 
 .invite-results {
-  max-height: 42vh;
-  overflow-y: hidden;
+  max-height: 60vh;
+  overflow-y: auto;
   overflow-x: hidden;
   border-radius: 12px;
 }
