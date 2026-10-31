@@ -63,6 +63,8 @@ export class RegisterPageComponent implements OnInit {
         return;
       }
 
+      // save temporally new username to place it in login form
+      localStorage.setItem('tempUsernameLoginAux', this.user.username);
       this.router.navigate(['/login']);
     });
   }

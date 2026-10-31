@@ -45,6 +45,16 @@ export class LoginPageComponent implements OnInit {
 
   ngOnInit(): void {
     this.getTesterList();
+    this.loadTempUsernameAux();
+  }
+
+  private loadTempUsernameAux(): void {
+    const username = localStorage.getItem('tempUsernameLoginAux');
+    if (!username) {
+      return;
+    }
+
+    this.loginForm.controls['username'].setValue(username);
   }
 
   public login(): void {
@@ -61,7 +71,8 @@ export class LoginPageComponent implements OnInit {
 
       let user = response.payload;
       this.authService.saveUserInfo(user, response.token);
-      this.setAuthCredentials(response.payload, response.token); //
+      this.setAuthCredentials(response.payload, response.token);
+      localStorage.removeItem('tempUsernameLoginAux'); // aux for new users
       this.router.navigate(['/home']);
     });
   }
@@ -84,6 +95,7 @@ export class LoginPageComponent implements OnInit {
   private formHasErrors(): any {
     if (this.loginForm.invalid) {
       this.serviceErrorMessage = 'All fields are required.';
+      this.isFormLoading = false;
       return true;
     }
 
