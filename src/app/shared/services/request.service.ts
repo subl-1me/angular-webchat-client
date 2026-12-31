@@ -1,143 +1,152 @@
 import { Injectable } from '@angular/core';
 import { SocketService } from './socket.service';
 
-import * as Moment from 'moment'
-import * as Uniqid from 'uniqid'
+import moment from 'moment';
+import uniqid from 'uniqid';
 
 import { Request } from '../models/request.model';
 import { User } from '../models/user.model';
 import { AuthService } from './user/auth.service';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class RequestService {
+  public request: Request;
+  public requests: Request[] = [];
+  public pendingRequests: Request[] = [];
 
-  public request:Request;
-  public requests:Request[] = [];
-  public pendingRequests:Request[] = [];
-
-  public userAuth:User = {
+  public userAuth: User = {
     email: '',
     username: '',
-  }
+  };
 
   constructor(
     private socketService: SocketService,
-    private authService: AuthService
-  ) { 
+    private authService: AuthService,
+  ) {
     this.listenRequests();
     this.filterExpiredRequests();
     this.userAuth = this.authService.getUser();
 
     this.request = {
       _id: '',
-      from: { 
+      from: {
         _id: this.userAuth._id || '',
         username: this.userAuth.username,
-        avatar: this.userAuth.avatar
+        avatar: this.userAuth.avatar,
       },
-      to:{
+      to: {
         _id: '',
         username: '',
       },
       type: 'duo',
-      expiredAt: new Date()
-    }
-
+      expiredAt: new Date(),
+    };
   }
 
-  private listenRequests():void{
+  private listenRequests(): void {
     this.socketService.requestListener.subscribe((request) => {
       let newRequest = <Request>request;
-      if(newRequest.to._id !== this.userAuth._id) return;
+      if (newRequest.to._id !== this.userAuth._id) return;
 
       this.requests.push(newRequest);
       this.filterExpiredRequests();
-    })
+    });
   }
 
-  private filterExpiredRequests():void{
-
-    const isValid = (request:Request) => {
-      let now = Moment();
-      let expiredAt = Moment(request.expiredAt);
+  private filterExpiredRequests(): void {
+    const isValid = (request: Request) => {
+      let now = moment();
+      let expiredAt = moment(request.expiredAt);
       let diff = expiredAt.diff(now, 'seconds');
-      if(diff > 0 ) { return true }
+      if (diff > 0) {
+        return true;
+      }
 
       return false;
-    }
+    };
 
-    this.requests = this.requests.filter(request => isValid(request));
-    this.pendingRequests = this.pendingRequests.filter(request => isValid(request));
+    this.requests = this.requests.filter((request) => isValid(request));
+    this.pendingRequests = this.pendingRequests.filter((request) =>
+      isValid(request),
+    );
     this.saveOnLocal();
   }
 
-  public getRequests():Request[]{
+  public getRequests(): Request[] {
     this.filterExpiredRequests();
     return this.requests;
   }
 
-  public getPendingRequest():Request[]{
+  public getPendingRequest(): Request[] {
     this.filterExpiredRequests();
     return this.pendingRequests;
   }
 
   /**
-   * @param recipientUser 
+   * @param recipientUser
    * @param chatId Only if the chat will be a group
    */
-  public createRequest(recipientUser:User, chatId?:string):void{
+  public createRequest(recipientUser: User, chatId?: string): void {
     let inviteType = localStorage.getItem('inviteType') || 'duo';
 
-    if(chatId && chatId !== '') { this.request.chatId = chatId }
+    if (chatId && chatId !== '') {
+      this.request.chatId = chatId;
+    }
     this.request.type = inviteType;
-    this.request._id = Uniqid();
+    this.request._id = uniqid();
     this.request.to._id = recipientUser._id || '';
     this.request.to.username = recipientUser.username;
     this.request.createdAt = new Date();
-    this.request.expiredAt = Moment().add('10', 'seconds').toDate();
+    this.request.expiredAt = moment().add('10', 'seconds').toDate();
 
     this.socketService.sendRequest(this.request);
     this.setPendingRequest();
     this.clearRequestFormat();
   }
 
-  public removeRequestsById(requestId:string):void{
-    this.requests = this.requests.filter(request => request._id !== requestId);
+  public removeRequestsById(requestId: string): void {
+    this.requests = this.requests.filter(
+      (request) => request._id !== requestId,
+    );
     this.saveOnLocal();
   }
 
-  public removePendingRequest(requestId:string):void{
-    this.pendingRequests = this.pendingRequests.filter(request => request._id !== requestId);
+  public removePendingRequest(requestId: string): void {
+    this.pendingRequests = this.pendingRequests.filter(
+      (request) => request._id !== requestId,
+    );
     this.saveOnLocal();
   }
 
-  public setPendingRequest():void{
+  public setPendingRequest(): void {
     this.pendingRequests.push(this.request);
     this.saveOnLocal();
   }
 
-  private saveOnLocal():void{
+  private saveOnLocal(): void {
     localStorage.setItem('requests', JSON.stringify(this.requests));
-    localStorage.setItem('pendingRequests', JSON.stringify(this.pendingRequests));
+    localStorage.setItem(
+      'pendingRequests',
+      JSON.stringify(this.pendingRequests),
+    );
   }
 
-  private clearRequestFormat():void{
+  private clearRequestFormat(): void {
     this.request = {
       _id: '',
-      from: { 
+      from: {
         _id: this.userAuth._id || '',
         username: this.userAuth.username,
-        avatar: this.userAuth.avatar
+        avatar: this.userAuth.avatar,
       },
-      to:{
+      to: {
         _id: '',
         username: '',
       },
       type: 'duo',
-      expiredAt: new Date()
-    }
+      expiredAt: new Date(),
+    };
   }
-
 }

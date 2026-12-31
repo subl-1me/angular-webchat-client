@@ -4,7 +4,7 @@ import { SocketService } from './socket.service';
 import { AuthService } from './user/auth.service';
 import { User } from '../models/user.model';
 
-import * as Moment from 'moment';
+import moment from 'moment';
 
 @Injectable({
   providedIn: 'root',
@@ -38,7 +38,7 @@ export class UsersTypingService {
     if (this.typingCooldown === null) {
       return;
     }
-    let now = Moment();
+    let now = moment();
 
     let diff = this.typingCooldown.diff(now, 'seconds');
     if (diff <= 0) {
@@ -54,7 +54,7 @@ export class UsersTypingService {
 
   public userTypingEvent(user: User): void {
     this.myUser = user;
-    this.typingCooldown = Moment().add('2', 'seconds');
+    this.typingCooldown = moment().add('2', 'seconds');
     const isUserTyping = this.users.find(
       (user) => user._id === this.myUser._id,
     );

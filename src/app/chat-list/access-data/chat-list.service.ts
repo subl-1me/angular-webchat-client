@@ -2,7 +2,14 @@ import { Injectable } from '@angular/core';
 import { HttpHeaders, HttpClient } from '@angular/common/http';
 
 import { GLOBAL } from 'src/app/shared/const';
-import { catchError, Observable, of, Subscription, tap } from 'rxjs';
+import {
+  catchError,
+  lastValueFrom,
+  Observable,
+  of,
+  Subscription,
+  tap,
+} from 'rxjs';
 
 import { SocketService } from 'src/app/shared/services/socket.service';
 
@@ -28,7 +35,7 @@ export class ChatListService {
     private http: HttpClient,
     private authService: AuthService,
     private socketService: SocketService,
-    private requestService: RequestService
+    private requestService: RequestService,
   ) {
     this.userId = this.authService.getUser()._id || '';
     this.headers = new HttpHeaders({
@@ -57,36 +64,40 @@ export class ChatListService {
     chat.messages.push(message);
   }
 
-  public loadItems(): void {
+  public async loadItems(): Promise<void> {
     this.loading = true;
-    this.getRequest().subscribe((response) => {
-      //TODO: Pending add feedback
-      if (response.error || response.status === 'error') {
-        return;
-      }
+    const request = await lastValueFrom(this.getRequest());
+    console.log(request);
+    // this.getRequest().subscribe((response) => {
+    //   //TODO: Pending add feedback
+    //   if (response.error || response.status === 'error') {
+    //     return;
+    //   }
 
-      this.chats = response.chats;
-      this.filterUser(this.userId); // filter myself for better handling
-      this.loading = false;
-    });
+    //   console.log(response);
+
+    //   this.chats = response.chats;
+    //   this.filterUser(this.userId); // filter myself for better handling
+    //   this.loading = false;
+    // });
   }
 
   private chatListener(): void {
     this.socketService.chatListener.subscribe((response: any) => {
       let chatParticipants = response.chat.participants;
       let isUserParticipant = chatParticipants.find(
-        (user: User) => user._id === this.userId
+        (user: User) => user._id === this.userId,
       );
       if (!isUserParticipant) {
         return;
       }
 
       let chatInList = this.chats.find(
-        (_chat) => _chat._id === response.chat._id
+        (_chat) => _chat._id === response.chat._id,
       );
       if (!chatInList) {
         response.chat.participants = response.chat.participants.filter(
-          (_user: User) => _user._id !== this.userId
+          (_user: User) => _user._id !== this.userId,
         );
         this.chats.push(response.chat);
       }
@@ -108,7 +119,6 @@ export class ChatListService {
             if (chat.participants.length > 1) {
               chat.isGroup = true;
             }
-            console.log(chat);
 
             // Send 'user has joined' notification
             let userJoinedMessage: Message = {
@@ -123,12 +133,11 @@ export class ChatListService {
           }
           if (action === 'remove') {
             chat.participants = chat.participants.filter(
-              (_user) => _user._id !== user._id
+              (_user) => _user._id !== user._id,
             );
             if (chat.participants.length <= 1) {
               chat.isGroup = false;
             }
-            console.log(chat);
 
             // send 'user has left' notification
             let userLeftMessage: Message = {
@@ -150,18 +159,17 @@ export class ChatListService {
   private filterUser(userId: string): void {
     this.chats.forEach((chat) => {
       chat.participants = chat.participants.filter(
-        (user) => user._id !== userId
+        (user) => user._id !== userId,
       );
     });
   }
 
   private getRequest(): Observable<any> {
-    return this.http
-      .get(this.API_URL + 'chat', {
-        headers: this.headers,
-        params: { userId: this.userId },
-      })
-      .pipe(tap(), catchError(this.handleError<Chat[]>('getChats')));
+    return this.http.get(this.API_URL + 'chat', {
+      headers: this.headers,
+      params: { userId: this.userId },
+    });
+    // .pipe(tap(), catchError(this.handleError<Chat[]>('getChats')));
   }
 
   private handleError<T>(operation = 'operation', result?: T) {

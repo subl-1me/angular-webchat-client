@@ -59,7 +59,7 @@ export class ChatService {
   public updateParticipants(
     chatId: string,
     userId: string,
-    action: string
+    action: string,
   ): Promise<any> {
     if (chatId === '') throw new Error('Chat ID is required.');
 
@@ -89,12 +89,12 @@ export class ChatService {
   private update(
     chatId: string,
     userId: string,
-    action: string
+    action: string,
   ): Observable<any> {
     return this._http.put(
       GLOBAL.API_URL + 'chat',
       { userId, action },
-      { headers: headers, params: { chatId: chatId } }
+      { headers: headers, params: { chatId: chatId } },
     );
   }
 

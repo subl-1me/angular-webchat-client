@@ -152,7 +152,16 @@
           data-bs-target="#chatListModal"
         >
           <fa-icon [icon]="faMessage" aria-hidden="true"></fa-icon>
-          <span>Chats</span>
+          <span
+            >Chats
+
+            <span
+              class="pill-badge"
+              role="status"
+              *ngIf="userAuth.chats?.length || [].length > 0"
+              >{{ userAuth.chats?.length || 0 }}</span
+            >
+          </span>
         </a>
       </li>
       <li>

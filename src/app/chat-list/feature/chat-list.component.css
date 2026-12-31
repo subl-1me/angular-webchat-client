@@ -3,12 +3,6 @@
   flex-direction: column;
   gap: 0.35rem;
   padding: 0.5rem;
-  font-family:
-    "Inter",
-    "Segoe UI",
-    system-ui,
-    -apple-system,
-    sans-serif;
   color: var(--ink);
   overflow-y: auto;
   overflow-x: hidden;

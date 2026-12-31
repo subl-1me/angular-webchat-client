@@ -13,7 +13,7 @@ import { ChatModule } from 'src/app/chat/feature/chat.module';
 import { PresentationSideModule } from 'src/app/shared/components/presentation-side/presentation-side/presentation-side.module';
 
 @NgModule({
-  declarations:  [HomePageComponent ],
+  declarations: [HomePageComponent],
   imports: [
     CommonModule,
     HomePageRoutingModule,
@@ -23,7 +23,7 @@ import { PresentationSideModule } from 'src/app/shared/components/presentation-s
     RequestListModule,
     InviteModalBodyModule,
     ChatModule,
-    PresentationSideModule
-  ]
+    PresentationSideModule,
+  ],
 })
-export class HomePageModule { }
+export class HomePageModule {}

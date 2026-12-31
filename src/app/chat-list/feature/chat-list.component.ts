@@ -8,7 +8,7 @@ import {
   SimpleChanges,
   DoCheck,
 } from '@angular/core';
-import * as moment from 'moment';
+import moment from 'moment';
 
 // Icons
 import { faChevronDown } from '@fortawesome/free-solid-svg-icons';
@@ -36,6 +36,7 @@ const { SEND_MESSAGE_EVENT, OPEN_CHAT_EVENT } =
   providers: [SocketService, ChatListService, RequestService, AuthService],
 })
 export class ChatListComponent implements OnInit, OnChanges, DoCheck {
+  @Output() chatList = new EventEmitter<Chat[]>();
   @Output() selectedChat = new EventEmitter<Chat>();
   @Input() removedChatId: string = '';
 
@@ -53,7 +54,7 @@ export class ChatListComponent implements OnInit, OnChanges, DoCheck {
   constructor(
     private chatListService: ChatListService,
     private authService: AuthService,
-    private socketService: SocketService
+    private socketService: SocketService,
   ) {
     this.chats = this.chatListService.chats;
     this.userAuth = this.authService.getUser();
@@ -111,7 +112,7 @@ export class ChatListComponent implements OnInit, OnChanges, DoCheck {
 
       if (activedChatId !== message.chat) {
         let isChatCaptured = this.messageNotifications.find(
-          (notif: any) => notif.chatId === message.chat
+          (notif: any) => notif.chatId === message.chat,
         );
         if (isChatCaptured) {
           isChatCaptured.counter++;
@@ -125,7 +126,7 @@ export class ChatListComponent implements OnInit, OnChanges, DoCheck {
         // Store new messages
         localStorage.setItem(
           'notifications',
-          JSON.stringify(this.messageNotifications)
+          JSON.stringify(this.messageNotifications),
         );
         return;
       }
@@ -141,11 +142,11 @@ export class ChatListComponent implements OnInit, OnChanges, DoCheck {
   }
 
   public openChat(event: any, chat: Chat): void {
-    const currentActiveChatId = localStorage.getItem('activedChatId');
-    if (currentActiveChatId && currentActiveChatId === chat._id) {
-      console.log('Chat is current active.');
-      return;
-    }
+    // const currentActiveChatId = localStorage.getItem('activedChatId');
+    // if (currentActiveChatId && currentActiveChatId === chat._id) {
+    //   console.log('Chat is current active.');
+    //   return;
+    // }
 
     localStorage.setItem('activedChatId', chat._id);
     localStorage.setItem('isFirstLoad', 'false');
@@ -153,11 +154,11 @@ export class ChatListComponent implements OnInit, OnChanges, DoCheck {
 
     // reset notifications
     this.messageNotifications = this.messageNotifications.filter(
-      (notif: any) => notif.chatId !== chat._id
+      (notif: any) => notif.chatId !== chat._id,
     );
     localStorage.setItem(
       'notifications',
-      JSON.stringify(this.messageNotifications)
+      JSON.stringify(this.messageNotifications),
     );
   }
 
